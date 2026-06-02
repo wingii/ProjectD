@@ -1,4 +1,4 @@
-// [TDD-GREEN] Tokenizer 전체 구현 — 테스트 T1~T12 통과
+// [TDD-REFACTOR] Tokenizer — 가독성 개선, 로직 동일
 #include "tokenizer.h"
 #include <stdexcept>
 #include <cctype>
@@ -33,11 +33,9 @@ void Tokenizer::scanString() {
 
 void Tokenizer::scanNumber() {
     while (std::isdigit((unsigned char)peek())) advance();
-    if (peek() == '.' && current + 1 < (int)source.length()
-        && std::isdigit((unsigned char)source[current + 1])) {
-        advance();
-        while (std::isdigit((unsigned char)peek())) advance();
-    }
+    bool hasFraction = peek() == '.' && current + 1 < (int)source.length()
+                       && std::isdigit((unsigned char)source[current + 1]);
+    if (hasFraction) { advance(); while (std::isdigit((unsigned char)peek())) advance(); }
     addToken(TokenType::NUMBER, std::stod(source.substr(start, current - start)));
 }
 
