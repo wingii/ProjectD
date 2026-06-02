@@ -1,4 +1,4 @@
-// [TDD-GREEN] Parser 전체 구현 — 테스트 P1~P19 통과
+// [TDD-REFACTOR] Parser — 반복 패턴 일관성 정리, 로직 동일
 #include "parser.h"
 #include <stdexcept>
 
@@ -35,11 +35,11 @@ std::shared_ptr<Expr> Parser::assignment() {
     return expr;
 }
 
+// equality/term/factor: 좌결합 이항 연산자를 동일 패턴으로 처리
 std::shared_ptr<Expr> Parser::equality() {
     auto expr = term();
     while (match({TokenType::GREATER, TokenType::LESS})) {
-        Token op = previous();
-        expr = std::make_shared<BinaryExpr>(expr, op, term());
+        auto op = previous(); expr = std::make_shared<BinaryExpr>(expr, op, term());
     }
     return expr;
 }
@@ -47,8 +47,7 @@ std::shared_ptr<Expr> Parser::equality() {
 std::shared_ptr<Expr> Parser::term() {
     auto expr = factor();
     while (match({TokenType::PLUS, TokenType::MINUS})) {
-        Token op = previous();
-        expr = std::make_shared<BinaryExpr>(expr, op, factor());
+        auto op = previous(); expr = std::make_shared<BinaryExpr>(expr, op, factor());
     }
     return expr;
 }
@@ -56,8 +55,7 @@ std::shared_ptr<Expr> Parser::term() {
 std::shared_ptr<Expr> Parser::factor() {
     auto expr = unary();
     while (match({TokenType::STAR, TokenType::SLASH})) {
-        Token op = previous();
-        expr = std::make_shared<BinaryExpr>(expr, op, unary());
+        auto op = previous(); expr = std::make_shared<BinaryExpr>(expr, op, unary());
     }
     return expr;
 }
